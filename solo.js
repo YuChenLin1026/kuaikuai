@@ -7,6 +7,23 @@ window.Solo = (() => {
   const W = {
     dataDevice: ['紀錄只存在這台裝置裡，別人看不到。刪掉 App 會一起不見，偶爾備份一下比較安心。', 'Your entries live only on this device, and nobody else can see them. Deleting the app deletes them too, so back up now and then.', '記録はこの端末の中だけにあり、ほかの人には見えません。アプリを消すと記録も消えるので、ときどきバックアップしてください。', '기록은 이 기기에만 있고 다른 사람은 볼 수 없어요. 앱을 지우면 기록도 사라지니 가끔 백업해 두세요.'],
     searching: ['正在查。', 'Looking it up.', '調べています。', '찾는 중이에요.'],
+    /* 拍明細 */
+    toPhoto: ['拍明細', 'Scan', '明細を撮る', '내역 찍기'],
+    loadRead: ['第一次要先下載讀字的程式，約 4.5 MB。照片只在這支手機裡讀，不會傳出去', 'First time only: getting the reader, about 4.5 MB. Photos stay on this phone', '初回だけ、文字を読むプログラムを約4.5MBダウンロードするよ。写真はこの端末の中だけで読むよ', '처음 한 번만 글자 읽는 프로그램을 약 4.5MB 받아. 사진은 이 휴대폰 안에서만 읽어'],
+    reading: ['正在讀，等我幾秒', 'Reading. Just a few seconds', '読んでるよ。数秒待ってね', '읽는 중. 몇 초만 기다려'],
+    gotList: [n => `看到 ${n} 筆，看一下對不對`, n => `Found ${n}. Have a look`, n => `${n}件見つけたよ。確かめてね`, n => `${n}건 찾았어. 맞는지 봐 줘`],
+    fixList: ['不對的直接改上面的字，不要的那行刪掉。', 'Fix anything by editing the text above. Delete a line you don’t want.', '違っていたら上の文字を直してね。いらない行は消してOK。', '틀린 건 위 글자를 고치고, 필요 없는 줄은 지우면 돼.'],
+    doubt: ['金額我不太確定，對一下收據再按「放上去」', 'Not sure about this amount. Check it, then tap “Stack it”', '金額に自信がないよ。レシートと見比べてから「のせる」を押して', '금액이 확실하지 않아. 영수증이랑 맞는지 보고 ‘올리기’를 눌러'],
+    hadThis: ['這筆好像記過了，沒記過再按「放上去」', 'You may have this one already. If not, tap “Stack it”', 'これはもう記録したかも。まだなら「のせる」を押して', '이건 이미 적은 것 같아. 아니면 ‘올리기’를 눌러'],
+    hadThese: [l => `好像記過了，先拿掉：${l.join('、')}。`, l => `Left out, you seem to have these already: ${l.join(', ')}.`, l => `もう記録したみたいなので外したよ：${l.join('、')}。`, l => `이미 적은 것 같아서 뺐어: ${l.join(', ')}.`],
+    allKnown: ['這張上面的好像都記過了', 'Everything on this one seems to be in already', 'ここにあるのは全部記録済みみたい', '여기 있는 건 다 적은 것 같아'],
+    noDay: [n => `有 ${n} 筆看不到日期，先算今天。`, n => `${n} had no date I could read, so I used today.`, n => `${n}件は日付が読めなかったので今日にしたよ。`, n => `${n}건은 날짜가 안 보여서 오늘로 했어.`],
+    photoErr: [
+      { offline: '第一次要有網路，連上網再拍一次', image_rejected: '這張照片打不開，換一張試試', other: '這次沒讀到，再拍一次或自己按' },
+      { offline: 'The first time needs a connection. Get online and try again', image_rejected: 'Can’t open this photo. Try another', other: 'Didn’t work this time. Retake it or tap it in' },
+      { offline: '初回はネットが必要だよ。つながったらもう一度撮ってね', image_rejected: 'この写真は開けない。別のを試して', other: '今回は読めなかった。撮り直すか、数字で入れて' },
+      { offline: '처음에는 인터넷이 필요해. 연결하고 다시 찍어 줘', image_rejected: '이 사진은 못 열어. 다른 걸로 해 봐', other: '이번엔 못 읽었어. 다시 찍거나 직접 눌러' },
+    ],
     backup: ['備份', 'Back up', 'バックアップ', '백업'],
     restore: ['放回備份', 'Restore a backup', 'バックアップを戻す', '백업 되돌리기'],
     backAt: [d => `上次備份是 ${d}。`, d => `Last backup: ${d}.`, d => `前回のバックアップは${d}です。`, d => `마지막 백업은 ${d}이에요.`],
@@ -38,6 +55,10 @@ window.Solo = (() => {
     const l = (await r.json()).observations.map(o => ({ date: o.d, rate: Math.round(o.FXUSDCAD?.v / o.FXTWDCAD?.v * 100) / 100 })).filter(o => o.rate > 0).sort((a, b) => a.date < b.date ? 1 : -1);
     return { ...l[0], url: 'https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/' };
   }
+
+  /* ---------- 拍明細：在手機上讀（read.js）。讀字的程式第一次才下載 ---------- */
+  const has = async () => { try { return !!await caches.match(new URL('read/core.wasm.js', document.baseURI).href); } catch { return false; } };
+  async function scan(file, { stage, ...opt }) { const T = kit.T(), had = await has(); return Reader.read(file, { ...opt, stage: s => stage(s === 'load' && !had ? T.loadRead : T.reading) }); }
 
   /* ---------- 把檔案交出去：手機用分享選單（存到「檔案」、傳給自己），電腦直接下載 ---------- */
   async function save({ filename, data, type = 'text/csv' }) {
@@ -102,5 +123,5 @@ window.Solo = (() => {
   /* 換語言的時候 */
   function lang() { if (!kit) return; if ($('#put').classList.contains('on')) drawPut(); setTimeout(warm, 1500); }
 
-  return { W, start, lang, rate, save, chips };
+  return { W, start, lang, rate, save, chips, scan };
 })();
