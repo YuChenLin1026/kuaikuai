@@ -67,7 +67,7 @@
   }
   /* 給桌面小工具的總額：最近 14 天每天花多少（房租學費不算在內，跟畫面上一樣）、今天各類花多少 */
   function sums() {
-    const d = {}, c = {}, r = rateRow(today); for (let i = 0; i < 14; i++) { const k = M.add(today, -i), t = dayOf(k).total; if (t) d[k] = t; }
+    index(); const d = {}, c = {}, r = rateRow(today); for (let i = 0; i < 14; i++) { const k = M.add(today, -i), t = dayOf(k).total; if (t) d[k] = t; }
     for (const e of dayOf(today).list) c[e.cat] = M.cents((c[e.cat] || 0) + e.amount);
     return { on: today, z: Store.pref('zone', 'houston') === 'device' ? Intl.DateTimeFormat().resolvedOptions().timeZone : M.HOUSTON, b: budgetOn(today), r: rate(), rd: r.d || r.from || '', d, c };
   }

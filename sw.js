@@ -1,5 +1,5 @@
 /* 沒網路也能開：把整個 App 先存一份在手機裡。改了任何檔案，VERSION 就要換，手機才會去拿新的 */
-const VERSION = 'c4d1418126', SHELL = 'kuaikuai-' + VERSION, FONTS = 'kuaikuai-fonts', READ = 'kuaikuai-read-e2defa36';
+const VERSION = 'eca8e81701', SHELL = 'kuaikuai-' + VERSION, FONTS = 'kuaikuai-fonts', READ = 'kuaikuai-read-e2defa36';
 const FILES = ["./", "app.webmanifest", "style.css", "words.js", "art.js", "px.js", "world.js", "money.js", "store.js", "app.js", "link.js", "solo.js", "read.js", "solo.css", "first.js", "icons/1-180.png", "icons/2-180.png", "icons/3-180.png", "icons/tab.png"];
 
 self.addEventListener('install', e => e.waitUntil(

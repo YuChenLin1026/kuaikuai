@@ -9,8 +9,9 @@ window.Solo = (() => {
     /* 桌面小工具（link.js） */
     dataLinked: ['每一筆紀錄只存在這台裝置裡，傳給小工具的只有總額。刪掉 App 會一起不見，偶爾備份一下比較安心。', 'Your entries live only on this device; the widget only gets the totals. Deleting the app deletes them too, so back up now and then.', 'ひとつひとつの記録はこの端末の中だけにあり、ウィジェットに送るのは合計だけです。アプリを消すと記録も消えるので、ときどきバックアップしてください。', '하나하나의 기록은 이 기기에만 있고, 위젯에는 합계만 보내요. 앱을 지우면 기록도 사라지니 가끔 백업해 두세요.'],
     wTitle: ['桌面小工具', 'Home Screen widget', 'ホーム画面のウィジェット', '홈 화면 위젯'],
-    wP: ['有連接碼的話填進來，桌面上的塊塊小工具就會顯示今天花了多少。', 'Got a link code? Enter it, and the Kuaikuai widget will show what you spent today.', '連携コードを入れると、ホーム画面のウィジェットに今日使った金額が出ます。', '연결 코드를 넣으면 홈 화면 위젯에 오늘 쓴 금액이 나와요.'],
-    wSends: ['會傳到網路上給小工具讀的，只有每天的總額、今天各類花多少、預算和匯率。備註、店名和照片都不會傳。', 'Only daily totals, today’s totals by category, your budget and the rate go online for the widget. Notes, shop names and photos never do.', 'ウィジェットのためにネットへ送るのは、毎日の合計、今日の分類ごとの金額、予算、レートだけです。メモや店名、写真は送りません。', '위젯을 위해 인터넷으로 보내는 건 날마다의 합계, 오늘의 분류별 금액, 예산, 환율뿐이에요. 메모, 가게 이름, 사진은 보내지 않아요.'],
+    wP: ['有連接碼的話填進來，桌面上的塊塊小工具就會顯示今天花了多少，也可以直接在上面記一筆。', 'Got a link code? Enter it, and the Kuaikuai widget will show what you spent today and let you add entries.', '連携コードを入れると、ホーム画面のウィジェットに今日使った金額が出て、そこから記録もできます。', '연결 코드를 넣으면 홈 화면 위젯에 오늘 쓴 금액이 나오고, 거기서 바로 적을 수도 있어요.'],
+    wSends: ['會傳到網路上給小工具讀的，只有每天的總額、今天各類花多少、預算和匯率。備註、店名和照片都不會傳。在小工具上記的帳會先放在那裡，打開 App 就收進來。', 'Only daily totals, today’s totals by category, your budget and the rate go online for the widget. Notes, shop names and photos never do. Entries you add on the widget wait there until you open the app.', 'ウィジェットのためにネットへ送るのは、毎日の合計、今日の分類ごとの金額、予算、レートだけです。メモや店名、写真は送りません。ウィジェットで記録した分はそこで待っていて、アプリを開くと入ります。', '위젯을 위해 인터넷으로 보내는 건 날마다의 합계, 오늘의 분류별 금액, 예산, 환율뿐이에요. 메모, 가게 이름, 사진은 보내지 않아요. 위젯에서 적은 건 거기 있다가 앱을 열면 들어와요.'],
+    wIn: [(n, m) => `收進小工具記的 ${n} 筆，共 ${m}`, (n, m) => `Added ${n} from the widget, ${m} in all`, (n, m) => `ウィジェットの記録${n}件、合計${m}を入れました`, (n, m) => `위젯에서 적은 ${n}건(${m})을 넣었어요`],
     wCode: ['連接碼', 'Link code', '連携コード', '연결 코드'],
     wGo: ['連上', 'Link', '連携する', '연결하기'],
     wBusy: ['連線中', 'Linking', '連携中', '연결 중'],
