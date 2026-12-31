@@ -530,7 +530,7 @@
     if (open !== sheet) openSheet(); const me = dr; me.busy = true; me.msg = ''; pane('pad'); renderSheet(); eyes.classList.add('busy');
     try {
       if (solo?.scan) {
-        const r = await solo.scan(f, { today, guess: n => M.guess(n, noteCat), stage: t => { me.stage = t; if (dr === me && me.busy && me.pane === 'pad') $('#hint').textContent = t; } });
+        const r = await solo.scan(f, { today, guess: n => M.guess(n, noteCat), stage: t => { if (me.stage === t) return; me.stage = t; if (dr === me && me.busy && me.pane === 'pad') $('#hint').textContent = t; } });
         if (dr !== me || open !== sheet || me.own || me.pane !== 'pad') return;      // 等不及，自己打了或關掉了
         if (r?.kind === 'list') {
           const { left, hit } = known(r.items, 3), lost = left.filter(x => !x.date).length; me.busy = false; if (!left.length) { me.msg = T.allKnown; return; }

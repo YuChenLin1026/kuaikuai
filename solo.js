@@ -9,7 +9,7 @@ window.Solo = (() => {
     searching: ['正在查。', 'Looking it up.', '調べています。', '찾는 중이에요.'],
     /* 拍明細 */
     toPhoto: ['拍明細', 'Scan', '明細を撮る', '내역 찍기'],
-    loadRead: ['第一次要先下載讀字的程式，約 4.5 MB。照片只在這支手機裡讀，不會傳出去', 'First time only: getting the reader, about 4.5 MB. Photos stay on this phone', '初回だけ、文字を読むプログラムを約4.5MBダウンロードするよ。写真はこの端末の中だけで読むよ', '처음 한 번만 글자 읽는 프로그램을 약 4.5MB 받아. 사진은 이 휴대폰 안에서만 읽어'],
+    loadRead: [n => `第一次要先下載讀字的程式，${n}／4.5 MB。照片只在這支手機裡讀，不會傳出去`, n => `First time only: getting the reader, ${n} of 4.5 MB. Photos stay on this phone`, n => `初回だけ、文字を読むプログラムをダウンロード中（${n}／4.5MB）。写真はこの端末の中だけで読むよ`, n => `처음 한 번만 글자 읽는 프로그램을 받는 중 (${n}/4.5MB). 사진은 이 휴대폰 안에서만 읽어`],
     reading: ['正在讀，等我幾秒', 'Reading. Just a few seconds', '読んでるよ。数秒待ってね', '읽는 중. 몇 초만 기다려'],
     gotList: [n => `看到 ${n} 筆，看一下對不對`, n => `Found ${n}. Have a look`, n => `${n}件見つけたよ。確かめてね`, n => `${n}건 찾았어. 맞는지 봐 줘`],
     fixList: ['不對的直接改上面的字，不要的那行刪掉。', 'Fix anything by editing the text above. Delete a line you don’t want.', '違っていたら上の文字を直してね。いらない行は消してOK。', '틀린 건 위 글자를 고치고, 필요 없는 줄은 지우면 돼.'],
@@ -57,8 +57,7 @@ window.Solo = (() => {
   }
 
   /* ---------- 拍明細：在手機上讀（read.js）。讀字的程式第一次才下載 ---------- */
-  const has = async () => { try { return !!await caches.match(new URL('read/core.wasm.js', document.baseURI).href); } catch { return false; } };
-  async function scan(file, { stage, ...opt }) { const T = kit.T(), had = await has(); return Reader.read(file, { ...opt, stage: s => stage(s === 'load' && !had ? T.loadRead : T.reading) }); }
+  function scan(file, { stage, ...opt }) { const T = kit.T(); return Reader.read(file, { ...opt, stage: (s, mb) => stage(s === 'load' ? T.loadRead((Math.floor(mb * 2) / 2).toFixed(1)) : T.reading) }); }
 
   /* ---------- 把檔案交出去：手機用分享選單（存到「檔案」、傳給自己），電腦直接下載 ---------- */
   async function save({ filename, data, type = 'text/csv' }) {

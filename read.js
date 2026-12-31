@@ -72,6 +72,19 @@ window.Reader = (() => {
   const LIMIT = 15000;      // 一次讀太久就放棄，不要一直卡著
   let engine = null, step = () => { }, bye = 0;
   function load(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(Object.assign(Error('load'), { code: 'offline' })); }; document.head.append(s); }); }
+  /* 第一次要抓的兩個大檔（名字、大小、傳輸時約幾 MB）。邊抓邊說抓到哪；30 秒一點動靜都沒有才放棄。抓過的在手機裡，不會再抓 */
+  const BIG = [['core.wasm.js', 3899472, 1.5], ['eng.traineddata.gz', 2952873, 3]]; let getting = null, hear = () => { };
+  function get(tell) {
+    hear = tell; return getting ??= (async () => {
+      const part = BIG.map(() => 0), kept = async u => { try { return !!await caches.match(u); } catch { return false; } }, say = () => hear(part.reduce((a, v, i) => a + v * BIG[i][2], 0));
+      await Promise.all(BIG.map(async ([name, size], i) => {
+        const url = new URL(AT + name, document.baseURI).href; if (await kept(url)) { part[i] = 1; return; } say();
+        const stop = new AbortController(); let bell, n = 0; const alive = () => { clearTimeout(bell); bell = setTimeout(() => stop.abort(), 30000); };
+        try { alive(); const res = await fetch(url, { signal: stop.signal }); if (!res.ok) throw Error(res.status); const from = res.body.getReader(); for (; ;) { const { done, value } = await from.read(); if (done) break; n += value.length; part[i] = Math.min(1, n / size); alive(); say(); } } finally { clearTimeout(bell); }
+        if (navigator.serviceWorker?.controller) for (let k = 0; k < 50 && !await kept(url); k++) await new Promise(r => setTimeout(r, 100));      // 等它存好，下一步才不會又抓一次
+      }));
+    })().catch(() => { throw Object.assign(Error('load'), { code: 'offline' }); }).finally(() => { getting = null; });
+  }
   function wake() {
     clearTimeout(bye);
     return engine ??= (async () => {
@@ -245,8 +258,7 @@ window.Reader = (() => {
     /* 多有把握：3 明細每筆都有日期和店名，或收據的總額有第二個地方對得上；2 有「總額」那一列；1 只是看到錢；0 什麼都沒有，或是收據只拍到上半截，品項看起來像明細 */
     const rank = o => !o ? 0 : o.kind === 'list' ? (o.sure || o.shot ? o.items.every(x => x.date && x.shop) ? 3 : 2 : 0) : !o.total ? 0 : o.sure ? 3 : o.signs ? 2 : 1;
     try {
-      /* 訊號太差、下載停住了，90 秒就先放手 */
-      opt.stage?.('load'); let bell; await Promise.race([wake(), new Promise((_, no) => { bell = setTimeout(() => no(Object.assign(Error('load'), { code: 'offline' })), 90000); })]).finally(() => clearTimeout(bell)); opt.stage?.('read'); const all = [0, 0, 1, 1], sheet = paper(img), box = sheet && messy(clean(img, { long: 1100, tilt: 0 }), sheet) ? sheet : all; let got = await look({ box }), at = seen; const take = z => { if (rank(z) > rank(got) || (rank(z) === rank(got) && z && z.score > got.score)) { got = z; at = seen; } };
+      if (!engine) await get(mb => opt.stage?.('load', mb)); opt.stage?.('read'); await wake(); const all = [0, 0, 1, 1], sheet = paper(img), box = sheet && messy(clean(img, { long: 1100, tilt: 0 }), sheet) ? sheet : all; let got = await look({ box }), at = seen; const take = z => { if (rank(z) > rank(got) || (rank(z) === rank(got) && z && z.score > got.score)) { got = z; at = seen; } };
       /* 橫著或倒著拍的：四個方向哪個看得懂的字最多。倒著讀也會讀出像樣的數字，所以沒把握就要試 */
       let turn = 0; if (rank(got) < 3) { let n = clear(at); if (n < 25) for (const k of [1, 3, 2]) { if (late()) break; const m = clear(await words(clean(img, { long: 1500, turn: k, box }), 6, true).catch(calm)); if (m > n * 1.3 + 3) { n = m; turn = k; } } if (turn) { got = null; take(await look({ turn, box })); } }
       /* 先切過的：陰影可能把紙切成兩塊，整張再讀一次。沒切過的：換只讀那張紙，字會比較大 */
