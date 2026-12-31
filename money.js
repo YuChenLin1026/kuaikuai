@@ -26,9 +26,14 @@ const Money = (() => {
   }
 
   /* ---------- 金額 ---------- */
+  /* 備註裡有沒有寫是哪一餐 */
+  const MEAL = [['breakfast', /早餐|早飯|breakfast|朝食|朝ごはん|モーニング|아침/i], ['lunch', /午餐|午飯|lunch|昼食|昼ごはん|ランチ|점심/i], ['dinner', /晚餐|晚飯|dinner|supper|夕食|夕飯|晩ごはん|夜ごはん|ディナー|저녁/i]];
+  const mealIn = note => MEAL.find(([, re]) => re.test(note || ''))?.[0] || '';
   const cents = x => Math.round((x + Number.EPSILON) * 100) / 100;
   const usd = (x, whole) => (x < 0 ? '-$' : '$') + Math.abs(x).toLocaleString('en-US', whole ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const twd = (x, rate) => 'NT$' + Math.round(x * rate).toLocaleString('en-US');
+  /* 家鄉的錢：中文和英文是台幣，日文是日圓，韓文是韓元 */
+  const SYM = { twd: 'NT$', jpy: '¥', krw: '₩' };
+  const local = (x, rate, cur = 'twd') => SYM[cur] + Math.round(x * rate).toLocaleString('en-US');
 
   /* 小算式，先乘除後加減 */
   function calc(s) {
@@ -107,7 +112,9 @@ const Money = (() => {
     return n + cur;
   }
   const MASK = [/7-11/g, /7-eleven/gi, /99\s*ranch/gi, /99\s*大華/g, /85\s*度?c/gi, /h-?e-?b/gi, /t-mobile/gi, /in-n-out/gi];
-  const UNIT = '(?:塊錢|塊|元(?!宵)|美金|美元|美刀|刀(?!削)|米?ドル|(?:미국\\s*)?달러|불(?![가-힣])|usd|dollars?|bucks?)', NTD = '(?:新?[台臺]幣|台湾(?:ドル|元)|대만\\s*달러|(?:new\\s+)?taiwan\\s+dollars?|nt\\s+dollars?|ntd|twd)';
+  const UNIT = '(?:塊錢|塊|元(?!宵)|美金|美元|美刀|刀(?!削)|米?ドル|(?:미국\\s*)?달러|불(?![가-힣])|usd|dollars?|bucks?)', NTD = '(?:新?[台臺]幣|台湾(?:ドル|元)|대만\\s*달러|(?:new\\s+)?taiwan\\s+dollars?|nt\\s+dollars?|ntd|twd|日[幣圓元円]|円|엔(?![가-힣])|jpy|yen|韓[元幣圜]|ウォン|원(?![가-힣])|krw|won)';
+  /* 寫的是哪一種家鄉的錢 */
+  const whose = s => /[日円엔¥]|jpy|yen/i.test(s) ? 'jpy' : /[韓원₩]|ウォン|krw|won/i.test(s) ? 'krw' : 'twd';
   const ENDS = new RegExp(`\\d\\s*(?:${UNIT}|${NTD})?\\s*$`, 'i');
   const MONTHS = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?', KANJI = '[\\u30a0-\\u30ff\\u4e00-\\u9fffa-z]';
   /* 寫了哪一天 → 幾天前。長的要先比，「一昨日」裡面有「昨日」 */
@@ -116,9 +123,9 @@ const Money = (() => {
   /* 數字後面接這些就是數量，不是錢 */
   const COUNT = /^\s*(?:%|[杯個张張份瓶盒包人次件雙本顆支碗盤趟天週月號日點歲樓片條罐晚堂磅哩つ枚冊泊匹回時分名着足箱袋缶階잔개명병번장봉박권벌분층살캔판줄일월]|人前|인분|켤레|마리|조각|그릇|시간|小時|時間|分鐘|公里|oz\b|lbs?\b|(?:people|cups?|bottles?|slices?|pieces?|pcs|packs?|nights?|days?|hours?|hrs?|minutes?|mins?|miles?|gallons?|gal|st|nd|rd|th)\b)/i;
 
-  /* rate：一美元等於多少台幣，可以是數字，也可以是「哪一天 → 匯率」的函式。寫明是台幣的金額會先換成美金 */
+  /* rate：一美元等於多少台幣，可以是數字，也可以是「哪一天、哪種錢 → 匯率」的函式。寫明是台幣、日圓、韓元的金額會先換成美金 */
   function parse(text, { today: t = today(), on = t, history, tax: taxRate = 8.25, rate = 33.05 } = {}) {
-    const rateAt = k => typeof rate === 'function' ? rate(k) : rate;
+    const rateAt = (k, c) => typeof rate === 'function' ? rate(k, c) : rate;
     const out = []; let date = on, base = on;                                 // on：沒寫日期的算在哪天；「昨天」永遠從真的今天往回算
     /* 日期只管同一行；整行只有「昨天」的話，管到下一個日期為止 */
     const lines = String(text).normalize('NFKC').replace(/＄/g, '$').split('\n').flatMap(l => l.split(/[、;。]|,(?!\d{3}(?!\d))/).map((x, i) => [x, i === 0]));
@@ -147,9 +154,12 @@ const Money = (() => {
 
       MASK.forEach(r => { line = line.replace(r, stash); });
       /* 中文數字只有後面接「塊」才當金額，「一蘭拉麵」不會被拆開 */
-      line = line.replace(/([零〇一二兩三四五六七八九十百千]+)\s*(塊錢|塊|元|美金|美元|刀|新?[台臺]幣)\s*(半|[一二三四五六七八九](?![十百千\d月日個杯份張]))?/g, (_, a, u, b) => ` ${cn(a) + (b === '半' ? .5 : b ? CN[b] / 10 : 0)} ${u.endsWith('幣') ? '台幣' : '塊'} `)
+      line = line.replace(/([零〇一二兩三四五六七八九十百千]+)\s*(塊錢|塊|元|美金|美元|刀|新?[台臺]幣|日[幣圓]|韓[元幣])\s*(半|[一二三四五六七八九](?![十百千\d月日個杯份張]))?/g, (_, a, u, b) => ` ${cn(a) + (b === '半' ? .5 : b ? CN[b] / 10 : 0)} ${/[台臺日韓]/.test(u) ? u : '塊'} `)
         .replace(/(\d+)\s*(塊|元|美元|ドル|달러|불|dollars?|bucks?)\s*(?:and\s+)?(\d{1,2})\s*(?:美分|セント|센트|cents?\b)/gi, (_, a, u, c) => `${a}.${pad(c)} ${u}`).replace(/(^|[^\d.])(\d{1,2})\s*(?:美分|セント|센트|cents\b)/gi, (_, p, c) => `${p}0.${pad(c)} 塊`)
         .replace(/(\d+)\s*塊\s*半/g, '$1.5 塊').replace(/(\d+)\s*塊\s*(\d{1,2})(?![\d.])/g, (_, a, b) => `${a}.${b} 塊`);
+
+      /* 「1万5千円」「2만원」「5천원」：後面是家鄉的錢才換成數字 */
+      line = line.replace(/(\d+(?:\.\d+)?)\s*[만万萬]\s*(?:(\d)\s*[천千]|(\d{1,4}))?\s*(?=원|円|엔|日[幣圓元円]|韓[元幣]|新?[台臺]幣|ウォン)/g, (_, a, b, c) => Math.round(a * 1e4 + (b || 0) * 1e3 + (+c || 0)) + ' ').replace(/(\d+(?:\.\d+)?)\s*[천千]\s*(?=원|円|엔|日[幣圓元円]|韓[元幣]|新?[台臺]幣|ウォン)/g, (_, a) => Math.round(a * 1e3) + ' ');
 
       /* 稅、小費、平分 */
       let tax = 0, tip = 0, split = 1;
@@ -159,15 +169,15 @@ const Money = (() => {
         .replace(/(\d|兩|二|三|四|五|六)\s*個?人\s*(?:平分|分攤|分|で?割り勘|で割る?)/, (_, v) => (split = +v || CN[v] || 1, ' ')).replace(/(\d)\s*명(?:이서|이|으로)?\s*(?:나눠|나눔|나누기|더치페이|분할)[가-힣]*/, (_, v) => (split = +v, ' ')).replace(/\b(\d)[\s-]*(?:ways?|people)\s+split\b/i, (_, v) => (split = +v, ' '));
 
       /* 找金額；「2 杯」「3 個」這種數量不算 */
-      const re = new RegExp(`(nt\\$|${NTD}\\s*\\$?|us\\$|\\$)?\\s*(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,2})?|\\.\\d{1,2})\\s*(?:((?:塊錢|塊|元)?\\s*${NTD})(?![a-z])|${UNIT})?`, 'gi');
+      const re = new RegExp(`(nt\\$|[¥₩]|${NTD}\\s*\\$?|us\\$|\\$)?\\s*(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,2})?|\\.\\d{1,2})\\s*(?:((?:塊錢|塊|元)?\\s*${NTD})(?![a-z])|${UNIT})?`, 'gi');
       const hits = []; let m;
       while ((m = re.exec(line))) {
         let pre = m[1] || ''; if (/[a-z]$/i.test(line.slice(0, m.index))) { const w = pre.match(/^[a-z]*/i)[0].length; m.index += w; m[0] = m[0].slice(w); pre = pre.slice(w); }   // 「restaurant$12」的 nt 是店名的一部分
-        const after = line.slice(m.index + m[0].length), before = line.slice(0, m.index), hasUnit = new RegExp(`(?:${UNIT}|${NTD})$`, 'i').test(m[0].trim()) || !!pre, ntd = !!m[3] || /^(?:nt|twd|新|[台臺]|대만|new|taiwan)/i.test(pre);
+        const after = line.slice(m.index + m[0].length), before = line.slice(0, m.index), hasUnit = new RegExp(`(?:${UNIT}|${NTD})$`, 'i').test(m[0].trim()) || !!pre, ntd = !!m[3] || /^(?:nt|twd|新|[台臺日韓円엔원¥₩]|대만|new|taiwan|ウォン|jpy|yen|krw|won)/i.test(pre), cur = ntd ? whose(m[3] || pre) : '';
         if (!hasUnit && COUNT.test(after)) continue;
         if (!hasUnit && /^\d+$/.test(m[2]) && (/(?:^|\s)[x×]$/i.test(before) || (/^\s*(?:and\s*)?$/i.test(line.slice(hits.length ? hits[hits.length - 1].b : 0, m.index)) && /^\s*[a-z]/i.test(after) && ENDS.test(after)))) continue;   // 「boba x2 13」「2 coffees 9」「7 leaves 5.5」：前面那個是數量或店名
         if (!hasUnit && /[a-z]$/i.test(before) && !/\s$/.test(m[0]) && /^[a-z]/i.test(after)) continue;
-        const n = parseFloat(m[2].replace(/,/g, '')), v = ntd ? cents(n / rateAt(date)) : n; if (v > 0) hits.push({ v, ntd: ntd ? n : 0, a: m.index, b: m.index + m[0].length });
+        const n = parseFloat(m[2].replace(/,/g, '')), v = ntd ? cents(n / rateAt(date, cur)) : n; if (v > 0) hits.push({ v, ntd: ntd ? n : 0, cur, a: m.index, b: m.index + m[0].length });
       }
       if (!hits.length) { const w = back(line); if (w && out.length && /^[^\d]+$/.test(w)) { const p = out[out.length - 1]; p.note = (p.note + ' ' + w).trim(); } continue; }
       const seg = []; let at = 0; hits.forEach(h => { seg.push(line.slice(at, h.a)); at = h.b; }); seg.push(line.slice(at));
@@ -180,11 +190,11 @@ const Money = (() => {
         let note = clean(numFirst ? seg[i + 1] : seg[i]); if (numFirst) note = note.replace(/^(?:for|at|on(?!\s+the\s+border))\s+/i, '');
         if (!numFirst && i === hits.length - 1 && clean(seg[i + 1])) note = (note + ' ' + clean(seg[i + 1])).trim();
         const last = i === hits.length - 1, calcd = { sub: h.v, tax: last ? tax : 0, tip: last ? tip : 0, split: last ? split : 1 };
-        out.push({ amount: total(calcd), calc: calcd.tax || calcd.tip || calcd.split > 1 ? calcd : null, note: note.slice(0, 60), date, cat: guess(note, history), ntd: h.ntd });
+        out.push({ amount: total(calcd), calc: calcd.tax || calcd.tip || calcd.split > 1 ? calcd : null, note: note.slice(0, 60), date, cat: guess(note, history), ntd: h.ntd, cur: h.cur });
       });
     }
     return out;
   }
 
-  return { HOUSTON, setZone(z) { zone = z; }, now, today, add, diff, dow, monday, isDate, sky, cents, usd, twd, calc, total, guess, parse };
+  return { HOUSTON, setZone(z) { zone = z; }, now, today, add, diff, dow, monday, isDate, sky, cents, usd, SYM, local, mealIn, calc, total, guess, parse };
 })();

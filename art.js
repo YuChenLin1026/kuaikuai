@@ -135,6 +135,7 @@ const Art = (() => {
   const G = {
     close: [20, 'M4 4L16 16M16 4L4 16'], left: [20, 'M13 3L5.5 10L13 17'], plus: [20, 'M10 3V17M3 10H17'], check: [20, 'M3.5 10.5L8 15L16.5 5.5'],
     find: [20, 'M8.5 3.2A5.3 5.3 0 1 1 8.5 13.8A5.3 5.3 0 1 1 8.5 3.2M12.6 12.6L17 17'], back: [26, 'M8.5 4H21.5Q23 4 23 5.5V14.5Q23 16 21.5 16H8.5L2.5 10ZM12 7.4L17.2 12.6M17.2 7.4L12 12.6'],
+    cam: [24, 'M4 6H7L8.6 3.4H15.4L17 6H20Q22 6 22 8V15Q22 17 20 17H4Q2 17 2 15V8Q2 6 4 6M12 8.2A3 3 0 1 1 12 14.2A3 3 0 1 1 12 8.2', 2.6],
   };
   /* 右上角三顆：換台幣是繞著 $ 轉的兩個箭頭 */
   const TOP = {
@@ -143,7 +144,7 @@ const Art = (() => {
     gear: '<path d="M10.0 4.7L10.1 1.8L13.9 1.8L14.0 4.7L15.8 5.4L17.9 3.4L20.6 6.1L18.6 8.2L19.3 10.0L22.2 10.1L22.2 13.9L19.3 14.0L18.6 15.8L20.6 17.9L17.9 20.6L15.8 18.6L14.0 19.3L13.9 22.2L10.1 22.2L10.0 19.3L8.2 18.6L6.1 20.6L3.4 17.9L5.4 15.8L4.7 14.0L1.8 13.9L1.8 10.1L4.7 10.0L5.4 8.2L3.4 6.1L6.1 3.4L8.2 5.4ZM12 8.6A3.4 3.4 0 1 0 12 15.4A3.4 3.4 0 1 0 12 8.6Z" fill="currentColor" fill-rule="evenodd" stroke-width="1.4"/>',
   };
   const icon = (k, size = 27) => `<svg class="gl" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TOP[k]}</svg>`;
-  const glyph = (k, size = 20) => { if (TOP[k]) return icon(k); const [w, d] = G[k]; return `<svg class="gl" viewBox="0 0 ${w} 20" width="${size * w / 20}" height="${size}" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
+  const glyph = (k, size = 20) => { if (TOP[k]) return icon(k); const [w, d, line = 3.4] = G[k]; return `<svg class="gl" viewBox="0 0 ${w} 20" width="${size * w / 20}" height="${size}" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${line}" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
 
   /* ---------- 塊塊背上的積木：單位是塊塊的一格像素，但邊緣是平滑的 ---------- */
   function round(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.roundRect(x, y, w, h, r); }

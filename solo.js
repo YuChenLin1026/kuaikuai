@@ -5,9 +5,9 @@ window.Solo = (() => {
   const phone = 'standalone' in navigator && navigator.maxTouchPoints > 1;                            // iPhone、iPad 的瀏覽器
 
   const W = {
-    dataDevice: ['紀錄只存在這台裝置裡，別人看不到。刪掉 App 會一起不見，偶爾備份一下比較安心。', 'Your entries live only on this device, and nobody else can see them. Deleting the app deletes them too, so back up now and then.', '記録はこの端末の中だけにあり、ほかの人には見えません。アプリを消すと記録も消えるので、ときどきバックアップしてください。', '기록은 이 기기에만 있고 다른 사람은 볼 수 없어요. 앱을 지우면 기록도 사라지니 가끔 백업해 두세요.'],
+    dataDevice: ['紀錄和照片只存在這台裝置裡，別人看不到。刪掉 App 會一起不見，偶爾備份一下比較安心，照片也會一起備份。', 'Your entries and photos live only on this device, and nobody else can see them. Deleting the app deletes them too, so back up now and then. Photos are included.', '記録と写真はこの端末の中だけにあり、ほかの人には見えません。アプリを消すと一緒に消えるので、ときどきバックアップしてください。写真も入ります。', '기록과 사진은 이 기기에만 있고 다른 사람은 볼 수 없어요. 앱을 지우면 함께 사라지니 가끔 백업해 두세요. 사진도 같이 저장돼요.'],
     /* 桌面小工具（link.js） */
-    dataLinked: ['每一筆紀錄只存在這台裝置裡，傳給小工具的只有總額。刪掉 App 會一起不見，偶爾備份一下比較安心。', 'Your entries live only on this device; the widget only gets the totals. Deleting the app deletes them too, so back up now and then.', 'ひとつひとつの記録はこの端末の中だけにあり、ウィジェットに送るのは合計だけです。アプリを消すと記録も消えるので、ときどきバックアップしてください。', '하나하나의 기록은 이 기기에만 있고, 위젯에는 합계만 보내요. 앱을 지우면 기록도 사라지니 가끔 백업해 두세요.'],
+    dataLinked: ['每一筆紀錄和照片只存在這台裝置裡，傳給小工具的只有總額。刪掉 App 會一起不見，偶爾備份一下比較安心，照片也會一起備份。', 'Your entries and photos live only on this device; the widget only gets the totals. Deleting the app deletes them too, so back up now and then. Photos are included.', 'ひとつひとつの記録と写真はこの端末の中だけにあり、ウィジェットに送るのは合計だけです。アプリを消すと一緒に消えるので、ときどきバックアップしてください。写真も入ります。', '하나하나의 기록과 사진은 이 기기에만 있고, 위젯에는 합계만 보내요. 앱을 지우면 함께 사라지니 가끔 백업해 두세요. 사진도 같이 저장돼요.'],
     wTitle: ['桌面小工具', 'Home Screen widget', 'ホーム画面のウィジェット', '홈 화면 위젯'],
     wP: ['有連接碼的話填進來，桌面上的塊塊小工具就會顯示今天花了多少，也可以直接在上面記一筆。', 'Got a link code? Enter it, and the Kuaikuai widget will show what you spent today and let you add entries.', '連携コードを入れると、ホーム画面のウィジェットに今日使った金額が出て、そこから記録もできます。', '연결 코드를 넣으면 홈 화면 위젯에 오늘 쓴 금액이 나오고, 거기서 바로 적을 수도 있어요.'],
     wSends: ['會傳到網路上給小工具讀的，只有每天的總額、今天各類花多少、預算和匯率。備註、店名和照片都不會傳。在小工具上記的帳會先放在那裡，打開 App 就收進來。', 'Only daily totals, today’s totals by category, your budget and the rate go online for the widget. Notes, shop names and photos never do. Entries you add on the widget wait there until you open the app.', 'ウィジェットのためにネットへ送るのは、毎日の合計、今日の分類ごとの金額、予算、レートだけです。メモや店名、写真は送りません。ウィジェットで記録した分はそこで待っていて、アプリを開くと入ります。', '위젯을 위해 인터넷으로 보내는 건 날마다의 합계, 오늘의 분류별 금액, 예산, 환율뿐이에요. 메모, 가게 이름, 사진은 보내지 않아요. 위젯에서 적은 건 거기 있다가 앱을 열면 들어와요.'],
@@ -27,7 +27,7 @@ window.Solo = (() => {
     ],
     searching: ['正在查。', 'Looking it up.', '調べています。', '찾는 중이에요.'],
     /* 拍明細 */
-    toPhoto: ['拍明細', 'Scan', '明細を撮る', '내역 찍기'],
+    toPhoto: ['拍明細', 'Scan', '明細撮影', '내역 찍기'],
     loadRead: [n => `第一次要先下載讀字的程式，${n}／4.5 MB。照片只在這支手機裡讀，不會傳出去`, n => `First time only: getting the reader, ${n} of 4.5 MB. Photos stay on this phone`, n => `初回だけ、文字を読むプログラムをダウンロード中（${n}／4.5MB）。写真はこの端末の中だけで読むよ`, n => `처음 한 번만 글자 읽는 프로그램을 받는 중 (${n}/4.5MB). 사진은 이 휴대폰 안에서만 읽어`],
     reading: ['正在讀，等我幾秒', 'Reading. Just a few seconds', '読んでるよ。数秒待ってね', '읽는 중. 몇 초만 기다려'],
     gotList: [n => `看到 ${n} 筆，看一下對不對`, n => `Found ${n}. Have a look`, n => `${n}件見つけたよ。確かめてね`, n => `${n}건 찾았어. 맞는지 봐 줘`],
@@ -50,6 +50,36 @@ window.Solo = (() => {
     backIn: [n => `放回了 ${n} 筆`, n => `${n} ${n === 1 ? 'entry' : 'entries'} restored`, n => `${n}件を戻しました`, n => `${n}건을 되돌렸어요`],
     backSame: ['備份裡的紀錄都已經在了', 'Everything in that backup is already here', 'バックアップの中の記録はもう全部あります', '백업에 있는 기록은 이미 다 있어요'],
     backBad: ['這不是塊塊的備份檔', 'That isn’t a Kuaikuai backup', 'クァイクァイのバックアップではありません', '콰이콰이 백업 파일이 아니에요'],
+    backMake: [(a, b) => `正在把照片放進備份，${a}／${b}`, (a, b) => `Adding photos to the backup, ${a} of ${b}`, (a, b) => `写真をバックアップに入れています。${a}／${b}`, (a, b) => `사진을 백업에 넣는 중. ${a}/${b}`],
+    backPut: [n => `正在放回照片，已經放好 ${n} 張`, n => `Restoring photos, ${n} so far`, n => `写真を戻しています。${n}枚できました`, n => `사진을 되돌리는 중. ${n}장 끝났어요`],
+    backPics: [n => `放回了 ${n} 張照片`, n => `${n} ${n === 1 ? 'photo' : 'photos'} restored`, n => `写真を${n}枚戻しました`, n => `사진 ${n}장을 되돌렸어요`],
+    backReady: ['備份檔做好了，按一下存起來。', 'The backup is ready. Tap to save it.', 'バックアップができました。押して保存してください。', '백업 파일이 준비됐어요. 눌러서 저장하세요.'],
+    backSave: ['存起來', 'Save it', '保存する', '저장하기'],
+    /* 拍吃的 */
+    snap: ['拍吃的', 'Food pic', '食事写真', '음식 찍기'],
+    free: ['沒花錢', 'Free', '無料', '공짜'],
+    picAsk: ['花了多少？沒花錢就直接放上去。', 'How much was it? If it was free, just stack it.', 'いくらだった？無料ならそのままのせてね。', '얼마였어? 공짜면 그냥 올려.'],
+    picAdd: ['加照片', 'Add a photo', '写真を追加', '사진 추가'],
+    picN: [n => `${n} 張照片，點開可以加或拿掉`, n => `${n} ${n === 1 ? 'photo' : 'photos'}, tap to add or remove`, n => `写真${n}枚。タップで追加やとりはずし`, n => `사진 ${n}장, 눌러서 더하거나 빼기`],
+    picOff: ['拿掉', 'Remove', 'はずす', '빼기'],
+    picMore: ['再加一張', 'Add another', 'もう1枚', '한 장 더'],
+    picWait: ['照片存好就放上去。', 'Saving the photo, then it goes up.', '写真を保存したらのせるよ。', '사진을 저장하고 올릴게.'],
+    picErr: [
+      { image_rejected: '這張照片打不開，換一張試試', full: '手機空間不夠，照片存不進去', other: '照片沒存進去，再試一次' },
+      { image_rejected: 'Can’t open this photo. Try another', full: 'Not enough space on this phone for the photo', other: 'The photo didn’t save. Try again' },
+      { image_rejected: 'この写真は開けないよ。別の写真で試して', full: '空き容量が足りなくて、写真を保存できないよ', other: '写真を保存できなかった。もう一度試して' },
+      { image_rejected: '이 사진은 열 수 없어. 다른 사진으로 해 봐', full: '저장 공간이 모자라서 사진을 못 넣었어', other: '사진이 저장되지 않았어. 다시 해 봐' },
+    ],
+    seePic: ['點開看照片', 'tap to see the photo', 'タップで写真を見る', '눌러서 사진 보기'],
+    yum: [['看起來好好吃。', '這一餐我記住了。'], ['That looks delicious.', 'I’ll remember this meal.'], ['おいしそう。', 'このごはん、覚えておくね。'], ['맛있겠다.', '이 끼니, 내가 기억할게.']],
+    eatH: ['吃了什麼', 'What I ate', '食べたもの', '먹은 것'],
+    eatNo: ['記一筆的時候按「拍吃的」，照片就會排在這裡。', 'Tap “Food pic” while adding an entry, and your meals line up here.', '記録するときに「食事写真」を押すと、ここに並びます。', '기록할 때 ‘음식 찍기’를 누르면 여기에 모여요.'],
+    eatAll: [n => `看全部 ${n} 餐`, n => `See all ${n} meals`, n => `${n}食ぜんぶ見る`, n => `${n}끼 모두 보기`],
+    pics: ['照片', 'Photos', '写真', '사진'],
+    picOf: [(a, b) => `第 ${a} 張，共 ${b} 張`, (a, b) => `${a} of ${b}`, (a, b) => `${b}枚中${a}枚目`, (a, b) => `${b}장 중 ${a}번째`],
+    picPrev: ['上一張', 'Previous photo', '前の写真', '이전 사진'],
+    picNext: ['下一張', 'Next photo', '次の写真', '다음 사진'],
+    picGone: ['這台裝置裡找不到這張照片了。', 'This photo is no longer on this device.', 'この写真は、もうこの端末にありません。', '이 사진은 이제 이 기기에 없어요.'],
     put: ['裝成 App', 'Install the app', 'アプリにする', '앱으로 설치'],
     putP: ['桌面上會有自己的圖示，打開是全螢幕，沒網路也能記。', 'It gets its own icon, opens full screen, and works offline.', 'ホーム画面にアイコンができて、全画面で開きます。オフラインでも使えます。', '홈 화면에 아이콘이 생기고 전체 화면으로 열려요. 인터넷이 없어도 적을 수 있어요.'],
     putPick: ['先選圖示。裝好之後要換，得刪掉重裝。', 'Pick an icon first. Changing it later means reinstalling.', '先にアイコンを選んでください。あとで変えるには入れ直しが必要です。', '아이콘부터 고르세요. 나중에 바꾸려면 다시 설치해야 해요.'],
@@ -68,10 +98,11 @@ window.Solo = (() => {
   let kit = null, ask = null;
   const $ = s => document.querySelector(s), icon = () => +(/[?&]icon=([123])\b/.exec(location.search)?.[1] || 1);
 
-  /* ---------- 匯率：加拿大央行，一個營業日一次。沒有直接的美元台幣，用兩個對加幣的除出來 ---------- */
-  async function rate() {
-    const r = await fetch('https://www.bankofcanada.ca/valet/observations/FXUSDCAD,FXTWDCAD/json?recent=5', { signal: AbortSignal.timeout?.(9000) }); if (!r.ok) throw Error(r.status);
-    const l = (await r.json()).observations.map(o => ({ date: o.d, rate: Math.round(o.FXUSDCAD?.v / o.FXTWDCAD?.v * 100) / 100 })).filter(o => o.rate > 0).sort((a, b) => a.date < b.date ? 1 : -1);
+  /* ---------- 匯率：加拿大央行，一個營業日一次。沒有直接的美元台幣，用兩個對加幣的除出來。日圓和韓元也一起拿，換語言時馬上有得用 ---------- */
+  const DOTS = { twd: 100, jpy: 10, krw: 1 };
+  async function rate(cur = 'twd') {
+    const r = await fetch('https://www.bankofcanada.ca/valet/observations/FXUSDCAD,FXTWDCAD,FXJPYCAD,FXKRWCAD/json?recent=5', { signal: AbortSignal.timeout?.(9000) }); if (!r.ok) throw Error(r.status);
+    const l = (await r.json()).observations.map(o => { const all = {}; for (const c in DOTS) { const v = Math.round(o.FXUSDCAD?.v / o[`FX${c.toUpperCase()}CAD`]?.v * DOTS[c]) / DOTS[c]; if (v > 0) all[c] = v; } return { date: o.d, rate: all[cur], all }; }).filter(o => o.rate > 0).sort((a, b) => a.date < b.date ? 1 : -1);
     return { ...l[0], url: 'https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/' };
   }
 
@@ -79,28 +110,50 @@ window.Solo = (() => {
   function scan(file, { stage, ...opt }) { const T = kit.T(); return Reader.read(file, { ...opt, stage: (s, mb) => stage(s === 'load' ? T.loadRead((Math.floor(mb * 2) / 2).toFixed(1)) : T.reading) }); }
 
   /* ---------- 把檔案交出去：手機用分享選單（存到「檔案」、傳給自己），電腦直接下載 ---------- */
-  async function save({ filename, data, type = 'text/csv' }) {
-    const f = new File([data], filename, { type });
-    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
+  async function save({ filename, data, type = 'text/csv', late }) {
+    const f = data instanceof File ? data : new File([data], filename, { type });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; if (late && e.name === 'NotAllowedError') return 'tap'; } }
     const url = URL.createObjectURL(f), a = document.createElement('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000); return true;
   }
+  /* 有照片的備份：第一行是所有的帳，後面一行一張照片，整個檔還是正常的 JSON，舊版也讀得懂（只是沒有照片）。
+     一張一張放進去、一行一行讀回來，照片很多時手機的記憶體才夠 */
+  const HEAD_END = ',"pics":['; let ready = null, doing = '';
+  function step(text) { const old = doing; doing = text; const p = $('#settings .back-n'); if (old && text && p) p.textContent = text; else redraw(); }
+  async function pack() {
+    const T = kit.T(), day = kit.today(), base = JSON.stringify({ ...Store.dump(), saved: day }), ids = window.Pics ? [...new Set(Store.all().flatMap(e => e.pics))] : [], parts = [];
+    for (let i = 0; i < ids.length; i++) { if (i % 4 === 0) step(T.backMake(i + 1, ids.length)); const s = await Pics.pack(ids[i]).catch(() => null); if (s) parts.push(new Blob([parts.length ? ',\n' : '\n', s])); }
+    if (ids.length) step(''); return { day, file: new File(parts.length ? [base.slice(0, -1), HEAD_END, ...parts, '\n]}'] : [base], `kuaikuai-${day}.json`, { type: 'application/json' }) };
+  }
   async function backup() {
-    const day = kit.today(); if (!await save({ filename: `kuaikuai-${day}.json`, data: JSON.stringify({ ...Store.dump(), saved: day }), type: 'application/json' }).catch(() => false)) return;
-    Store.setPref('saved', day); note = ''; redraw();
+    if (doing) return; const b = ready || await pack(), ok = await save({ filename: b.file.name, data: b.file, late: true }).catch(() => false);
+    /* 照片多的時候做比較久，iPhone 會要人再按一次才肯打開分享選單 */
+    if (ok === 'tap') { ready = b; note = 'backReady'; return redraw(); }
+    if (!ok) return; ready = null; Store.setPref('saved', b.day); note = ''; redraw();
+  }
+  async function* lines(file) {
+    const r = file.stream().getReader(), dec = new TextDecoder(); let s = '';
+    for (;;) { const { value, done } = await r.read(); s += done ? dec.decode() : dec.decode(value, { stream: true }); let i; while ((i = s.indexOf('\n')) >= 0) { yield s.slice(0, i); s = s.slice(i + 1); } if (done) { if (s) yield s; return; } }
   }
   /* 設定重畫一次，停在原本捲到的地方 */
   let note = '';
   function redraw() { const b = $('#settings .body'), y = b.scrollTop; if (!$('#settings').classList.contains('on')) return; kit.again(); b.scrollTop = y; }
   async function restore(file) {
-    let d = null; try { d = JSON.parse(await file.text()); } catch { }
-    const T = kit.T(), got = Store.merge(d); if (!got?.length) { note = got ? 'backSame' : 'backBad'; return redraw(); }
+    if (doing) return; let d = null, rest = null, n = 0, bad = null; ready = null;
+    try { const l = lines(file), first = (await l.next()).value || ''; if (first.endsWith(HEAD_END)) { d = JSON.parse(first.slice(0, -HEAD_END.length) + '}'); rest = l; } else { d = JSON.parse(await file.text()); if (Array.isArray(d?.pics)) rest = d.pics.map(x => JSON.stringify(x)); } } catch { d = null; }
+    const T = kit.T(), got = Store.merge(d);
+    if (got && rest && window.Pics) {
+      const want = new Set(Store.all().flatMap(e => e.pics)); step(T.backPut(0));
+      for await (const l of rest) { if (l[0] !== '{') continue; try { const o = JSON.parse(l.replace(/,$/, '')); if (want.has(o.i) && await Pics.unpack(o) && ++n % 4 === 0) step(T.backPut(n)); } catch (e) { if (e?.code === 'full') { bad = T.picErr.full; break; } } }
+      doing = ''; if (n) kit.refresh();
+    }
+    if (bad) { note = bad; return redraw(); } if (!got?.length) { note = n ? T.backPics(n) : got ? 'backSame' : 'backBad'; return redraw(); }
     note = ''; kit.sink(); kit.toast(T.backIn(got.length), [T.undo, () => got.forEach(id => Store.remove(id))]);
   }
   /* 設定裡「資料」那一段的按鈕 */
   function chips() {
     const { h } = kit, T = kit.T(), at = Store.pref('saved', ''), any = Store.all().length, file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); } });
     const chip = (text, f) => h('button', { type: 'button', class: 'chip', text, onclick: f });
-    return [note || any ? h('p', { class: 'back-n', role: 'status', text: note ? T[note] : at ? T.backAt(kit.day(at)) : T.backNo }) : null, any ? chip(T.backup, backup) : null, chip(T.restore, () => file.click()), file, ask ? chip(T.put, install) : null].filter(Boolean);
+    return [doing || note || any ? h('p', { class: 'back-n', role: 'status', text: doing || (note ? T[note] || note : at ? T.backAt(kit.day(at)) : T.backNo) }) : null, any ? chip(ready ? T.backSave : T.backup, backup) : null, chip(T.restore, () => file.click()), file, ask ? chip(T.put, install) : null].filter(Boolean);
   }
 
   /* ---------- 裝成 App ---------- */

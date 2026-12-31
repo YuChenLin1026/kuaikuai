@@ -93,6 +93,7 @@
     <div class="grip" data-grab>
       <button type="button" class="key-s" id="toText" data-t="toText">打字</button>
       <button type="button" class="key-s" id="toPhoto" data-t="toPhoto" hidden>拍收據</button>
+      <button type="button" class="key-s" id="snap" data-t="snap">拍吃的</button>
       <button type="button" class="key-s" id="toPad" data-t="toPad" hidden>按數字</button>
       <button type="button" class="key-s" id="del" data-t="del" hidden>刪掉</button>
       <button type="button" class="key-s sq" data-close data-t-l="close" aria-label="關掉"><i data-g="close"></i></button>
@@ -107,6 +108,7 @@
       <div class="row">
         <button type="button" class="chip" id="dateChip"></button>
         <label class="note"><span class="sr" data-t="noteL">備註</span><input id="note" type="text" maxlength="60" data-t-p="notePh" placeholder="備註，不寫也行" autocomplete="off" enterkeyhint="done"></label>
+        <button type="button" class="chip pic-b" id="pic" hidden></button>
       </div>
       <div class="tray" id="tray"></div>
       <div class="cats" id="cats" role="group" data-t-l="where" aria-label="花在哪"></div>
@@ -161,6 +163,19 @@
   </div>
 </section>
 
+<section class="view" id="view" role="dialog" aria-modal="true" data-t-l="pics" aria-label="照片" inert>
+  <div class="reel" id="reel" role="group" tabindex="0"></div>
+  <button type="button" class="turn" id="viewP" data-t-l="picPrev" aria-label="上一張"><i data-g="left"></i></button>
+  <button type="button" class="turn r" id="viewX" data-t-l="picNext" aria-label="下一張"><i class="flip" data-g="left"></i></button>
+  <div class="view-c">
+    <div class="view-t" aria-live="polite"><h2 id="viewN"></h2><p id="viewD"></p></div>
+    <p class="num" id="viewC" aria-hidden="true"></p>
+    <button type="button" class="key-s" id="viewEdit" data-t="edit">改</button>
+    <button type="button" class="key-s sq" data-close data-t-l="close" aria-label="關掉"><i data-g="close"></i></button>
+  </div>
+</section>
+<input type="file" id="mealIn" accept="image/*" multiple hidden>
+
 <section class="sheet put" id="put" role="dialog" aria-modal="true" data-t-l="put" aria-label="裝成 App" inert>
   <div class="body">
     <div class="grip" data-grab><h2 data-t="put">裝成 App</h2><button type="button" class="key-s sq" data-close data-t-l="close" aria-label="關掉"><i data-g="close"></i></button></div>
@@ -173,6 +188,7 @@
 <script src="words.js"></script>
 <script src="read.js"></script>
 <script src="link.js"></script>
+<script src="pics.js"></script>
 <script src="solo.js"></script>
 <script src="art.js"></script>
 <script src="px.js"></script>

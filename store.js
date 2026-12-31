@@ -23,9 +23,9 @@ const Store = (() => {
     if (!d || typeof d !== 'object' || !Money.isDate(d.date)) return null;
     const amount = Number(d.amount); if (!Number.isFinite(amount) || amount < 0) return null;
     const c = d.calc && typeof d.calc === 'object' ? { sub: +d.calc.sub || 0, tax: +d.calc.tax || 0, tip: +d.calc.tip || 0, split: Math.max(1, +d.calc.split || 1) } : null;
-    return { id, amount: Money.cents(amount), cat: Art.CATS[d.cat] ? d.cat : 'misc', date: d.date, at: Number(d.at) || 0, note: String(d.note || '').slice(0, 60), calc: c, zero: d.zero === true };
+    return { id, amount: Money.cents(amount), cat: Art.CATS[d.cat] ? d.cat : 'misc', date: d.date, at: Number(d.at) || 0, note: String(d.note || '').slice(0, 60), calc: c, zero: d.zero === true, meal: d.cat === 'food' && ['breakfast', 'lunch', 'dinner'].includes(d.meal) ? d.meal : '', pics: Array.isArray(d.pics) ? d.pics.filter(p => /^[a-z0-9]{12,24}$/.test(p)).slice(0, 6) : [] };
   }
-  const body = e => { const o = { amount: e.amount, cat: e.cat, date: e.date, at: e.at, note: e.note || '' }; if (e.calc) o.calc = e.calc; if (e.zero) o.zero = true; return o; };
+  const body = e => { const o = { amount: e.amount, cat: e.cat, date: e.date, at: e.at, note: e.note || '' }; if (e.calc) o.calc = e.calc; if (e.zero) o.zero = true; if (e.meal) o.meal = e.meal; if (e.pics.length) o.pics = e.pics; return o; };
 
   function save() { diskOk = disk.write({ uid, entries: [...entries.values()].map(e => [e.id, body(e)]), prefs, queue }); }
   function load() {
@@ -47,7 +47,7 @@ const Store = (() => {
   function setPref(k, v) { prefs = { ...prefs, [k]: v }; put('p/' + k, { v }); }
 
   /* 備份：整份拿出去；放回來只補缺的，已經有的不動。傳回補了哪幾筆，不是備份檔就是 null */
-  const PREFS = ['budget', 'rates', 'rate', 'twd', 'home', 'zone', 'hats', 'hat', 'lang'];
+  const PREFS = ['budget', 'rates', 'rates_jpy', 'rates_krw', 'rate', 'twd', 'home', 'zone', 'hats', 'hat', 'lang'];
   const dump = () => ({ app: 'kuaikuai', v: 1, entries: [...entries.values()].map(e => [e.id, body(e)]), prefs });
   function merge(d) {
     if (d?.app !== 'kuaikuai' || !Array.isArray(d.entries)) return null;

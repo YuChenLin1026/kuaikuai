@@ -31,3 +31,52 @@
 
 .code input { width: 118px; text-transform: uppercase; } .code input::placeholder { text-transform: none; }
 #widgetSet p + p { margin-top: 6px; } #widgetSet .opts { margin-top: 8px; }
+
+/* ---------- 拍吃的 ---------- */
+.ph { display: block; position: relative; overflow: hidden; background: rgba(46, 16, 32, .16); }
+.ph img, .pic-b img, .th img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ph img:not([src]), .pic-b img:not([src]), .th img:not([src]) { visibility: hidden; }
+.pn { position: absolute; right: 5px; bottom: 5px; padding: 3px 6px; font-size: 13px; line-height: 1; border-radius: 4px; background: var(--ink); color: var(--kuai); }
+
+/* 每天的牆：右半邊是照片 */
+.blk.pic { padding-right: calc(46% + 12px); }
+.blk.pic .ph { position: absolute; right: 0; top: 0; bottom: 0; width: 46%; }
+.blk .free { font: 900 20px/1.1 var(--text); }
+.blk .pn.num { font-size: 13px; }
+
+/* 記一筆：放了照片，備註右邊就會出現那張照片 */
+#panePad .row { display: flex; } #panePad .note { flex: 1; min-width: 0; }
+.pic-b { position: relative; width: 44px; display: grid; place-items: center; padding: 0; overflow: hidden; }
+.pic-b.on { box-shadow: 0 0 0 3px var(--ink); }
+.pic-b .pn { right: 2px; bottom: 2px; padding: 2px 4px; font-size: 12px; }
+.pic-b.wait > * { animation: wait .5s infinite alternate ease-in-out; } @keyframes wait { to { opacity: .35; } }
+.tray .th { display: flex; align-items: center; gap: 9px; padding: 0 12px 0 4px; } .th img { width: 36px; height: 36px; border-radius: 4px; }
+
+/* 整個月：每一餐站在塊塊背上，三張一排 */
+.meals { display: grid; gap: 22px; }
+.meal-r { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 9px; }
+.meal { position: relative; display: grid; min-width: 0; color: var(--ink); text-align: left; transition: transform .12s var(--out); }
+.meal:active { transform: translateY(2px); }
+.meal .ph { aspect-ratio: 1; margin: 0 2px; border-radius: 6px 6px 0 0; background: rgba(255, 246, 227, .12); }
+.mt { position: absolute; left: 5px; top: 5px; padding: 2px 6px; font-size: 12px; line-height: 1.4; font-weight: 700; border-radius: 4px; background: var(--kuai); color: var(--ink); }
+.ml { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 8px; background: var(--kuai); overflow: hidden; }
+.ml .num { font-size: 17px; } .ml small { min-width: 0; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meal:first-child .ml { border-radius: 6px 0 0 6px; } .meal:last-child .ml { border-radius: 0 6px 6px 0; } .meal:only-child .ml { border-radius: 6px; }
+.meal::before, .meal::after { content: ""; position: absolute; bottom: -9px; left: 22%; width: 12px; height: 9px; background: linear-gradient(var(--foot) 5px, var(--sole) 5px); border-radius: 0 0 2px 2px; } .meal::after { left: 68%; }
+#eatAll { margin-top: 18px; color: var(--ink); }
+
+/* 放大看：照片佔滿，底下一條是塊塊的身體 */
+.view { position: fixed; z-index: 31; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #1a0711; color: var(--cream); opacity: 0; visibility: hidden; transition: opacity .18s var(--out), visibility 0s .18s; }
+.view.on { opacity: 1; visibility: visible; transition: opacity .18s var(--out), visibility 0s; }
+.reel { display: flex; min-height: 0; padding-top: var(--sat); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-x pinch-zoom; transition: transform .24s var(--out); } .reel::-webkit-scrollbar { display: none; }
+.reel figure { flex: 0 0 100%; min-width: 0; min-height: 0; margin: 0; padding: 8px 6px 14px; scroll-snap-align: center; scroll-snap-stop: always; display: grid; place-items: center; }
+.reel img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; -webkit-user-select: none; user-select: none; }
+.reel p { padding: 0 30px; text-align: center; font-weight: 700; }
+.view :focus-visible { outline-color: var(--cream); outline-offset: -4px; }
+.view-c { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 6px; padding: 12px calc(12px + var(--sar)) calc(12px + var(--sab)) calc(16px + var(--sal)); background: var(--kuai); color: var(--ink); border-radius: 16px 16px 0 0; }
+.view-c :focus-visible { outline-color: var(--ink); }
+.view-t h2 { font: 900 20px/1.25 var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; } .view-t p { font-size: 15px; line-height: 1.35; font-weight: 700; color: var(--ink-2); text-wrap: pretty; }
+#viewC { padding: 0 6px; font-size: 16px; white-space: nowrap; } .view .key-s.sq { margin: 0; }
+.turn { position: absolute; left: 14px; top: calc(50% - 56px); display: none; place-items: center; width: 48px; height: 48px; border-radius: 6px; background: var(--kuai); color: var(--ink); } .turn.r { left: auto; right: 14px; } .turn:disabled, .one .turn { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) { .turn { display: grid; } .meal:hover .ml { background: var(--kuai-lt); } }
+@media (prefers-reduced-motion: reduce) { .reel, .meal { transition: none; } .pic-b.wait > * { animation: none; opacity: .5; } }
