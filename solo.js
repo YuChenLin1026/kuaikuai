@@ -6,6 +6,24 @@ window.Solo = (() => {
 
   const W = {
     dataDevice: ['紀錄只存在這台裝置裡，別人看不到。刪掉 App 會一起不見，偶爾備份一下比較安心。', 'Your entries live only on this device, and nobody else can see them. Deleting the app deletes them too, so back up now and then.', '記録はこの端末の中だけにあり、ほかの人には見えません。アプリを消すと記録も消えるので、ときどきバックアップしてください。', '기록은 이 기기에만 있고 다른 사람은 볼 수 없어요. 앱을 지우면 기록도 사라지니 가끔 백업해 두세요.'],
+    /* 桌面小工具（link.js） */
+    dataLinked: ['每一筆紀錄只存在這台裝置裡，傳給小工具的只有總額。刪掉 App 會一起不見，偶爾備份一下比較安心。', 'Your entries live only on this device; the widget only gets the totals. Deleting the app deletes them too, so back up now and then.', 'ひとつひとつの記録はこの端末の中だけにあり、ウィジェットに送るのは合計だけです。アプリを消すと記録も消えるので、ときどきバックアップしてください。', '하나하나의 기록은 이 기기에만 있고, 위젯에는 합계만 보내요. 앱을 지우면 기록도 사라지니 가끔 백업해 두세요.'],
+    wTitle: ['桌面小工具', 'Home Screen widget', 'ホーム画面のウィジェット', '홈 화면 위젯'],
+    wP: ['有連接碼的話填進來，桌面上的塊塊小工具就會顯示今天花了多少。', 'Got a link code? Enter it, and the Kuaikuai widget will show what you spent today.', '連携コードを入れると、ホーム画面のウィジェットに今日使った金額が出ます。', '연결 코드를 넣으면 홈 화면 위젯에 오늘 쓴 금액이 나와요.'],
+    wSends: ['會傳到網路上給小工具讀的，只有每天的總額、今天各類花多少、預算和匯率。備註、店名和照片都不會傳。', 'Only daily totals, today’s totals by category, your budget and the rate go online for the widget. Notes, shop names and photos never do.', 'ウィジェットのためにネットへ送るのは、毎日の合計、今日の分類ごとの金額、予算、レートだけです。メモや店名、写真は送りません。', '위젯을 위해 인터넷으로 보내는 건 날마다의 합계, 오늘의 분류별 금액, 예산, 환율뿐이에요. 메모, 가게 이름, 사진은 보내지 않아요.'],
+    wCode: ['連接碼', 'Link code', '連携コード', '연결 코드'],
+    wGo: ['連上', 'Link', '連携する', '연결하기'],
+    wBusy: ['連線中', 'Linking', '連携中', '연결 중'],
+    wOn: [t => `已經連上小工具，上次傳的時間是 ${t}。`, t => `Linked to the widget. Last sent: ${t}.`, t => `ウィジェットと連携中です。最後に送ったのは${t}です。`, t => `위젯과 연결돼 있어요. 마지막으로 보낸 때: ${t}.`],
+    wWait: ['已經連上小工具。有新的還沒傳，有網路就會自己補傳。', 'Linked to the widget. Something new is waiting and will go out once you’re online.', 'ウィジェットと連携中です。まだ送っていない分は、ネットにつながると自動で送ります。', '위젯과 연결돼 있어요. 아직 못 보낸 건 인터넷에 연결되면 저절로 보내요.'],
+    wOff: ['停止同步', 'Stop syncing', '連携をやめる', '연결 끊기'],
+    wSure: ['再按一次就停', 'Tap again to stop', 'もう一度押すとやめます', '한 번 더 누르면 끊겨요'],
+    wBad: [
+      { wrong: '這組碼不對，或是用過、過期了', locked: '試太多次了，明天再試', offline: '現在連不上，等一下再按一次', lost: '同步停了，可能是換了別台手機連。要再用得填新的連接碼' },
+      { wrong: 'That code is wrong, used or expired', locked: 'Too many tries. Try again tomorrow', offline: 'Can’t connect right now. Try again in a moment', lost: 'Syncing stopped, maybe because another phone was linked. You’ll need a new code' },
+      { wrong: 'コードが違うか、使用済みか、期限切れです', locked: '何度も間違えたので、明日また試してください', offline: '今はつながりません。少ししてからもう一度押してください', lost: '連携が止まりました。ほかの端末をつないだのかもしれません。使うには新しいコードが必要です' },
+      { wrong: '코드가 틀렸거나 이미 썼거나 기한이 지났어요', locked: '너무 많이 틀렸어요. 내일 다시 해 보세요', offline: '지금은 연결이 안 돼요. 잠시 뒤 다시 눌러 주세요', lost: '연결이 끊겼어요. 다른 휴대폰을 연결했을 수 있어요. 다시 쓰려면 새 코드가 필요해요' },
+    ],
     searching: ['正在查。', 'Looking it up.', '調べています。', '찾는 중이에요.'],
     /* 拍明細 */
     toPhoto: ['拍明細', 'Scan', '明細を撮る', '내역 찍기'],
@@ -106,7 +124,7 @@ window.Solo = (() => {
   }
 
   function start(k) {
-    kit = k;
+    kit = k; WidgetLink.start({ ...k, redraw });
     /* 時間和電量底下那一條：在最上面是天空，往下捲換成深紫，白字才看得到 */
     const bar = $('#bar'); let down; const see = () => { const d = scrollY > 6; if (d !== down) bar.classList.toggle('down', down = d); }; addEventListener('scroll', see, { passive: true }); see();
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });      // Android 和電腦版 Chrome
@@ -122,5 +140,5 @@ window.Solo = (() => {
   /* 換語言的時候 */
   function lang() { if (!kit) return; if ($('#put').classList.contains('on')) drawPut(); setTimeout(warm, 1500); }
 
-  return { W, start, lang, rate, save, chips, scan };
+  return { W, start, lang, rate, save, chips, scan, widget: () => WidgetLink.section(), stays: () => { const T = kit.T(); return WidgetLink.on && T.dataLinked; } };
 })();

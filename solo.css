@@ -28,3 +28,6 @@
 /* 標題字還沒載到之前，先用系統最粗的字頂著；載到以後不要再硬加粗 */
 .hello h2, .month-h h2, .add, .pad .ok, .big, .sheet h2 { font-weight: 900; font-synthesis: none; }
 .put-in p, .put-in small { text-wrap: pretty; }
+
+.code input { width: 118px; text-transform: uppercase; } .code input::placeholder { text-transform: none; }
+#widgetSet p + p { margin-top: 6px; } #widgetSet .opts { margin-top: 8px; }

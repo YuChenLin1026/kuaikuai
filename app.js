@@ -65,6 +65,12 @@
     for (const d of byDay.values()) { d.total = M.cents(d.total); d.fixed = M.cents(d.fixed); }
     logged = byDay.size;
   }
+  /* 給桌面小工具的總額：最近 14 天每天花多少（房租學費不算在內，跟畫面上一樣）、今天各類花多少 */
+  function sums() {
+    const d = {}, c = {}, r = rateRow(today); for (let i = 0; i < 14; i++) { const k = M.add(today, -i), t = dayOf(k).total; if (t) d[k] = t; }
+    for (const e of dayOf(today).list) c[e.cat] = M.cents((c[e.cat] || 0) + e.amount);
+    return { on: today, z: Store.pref('zone', 'houston') === 'device' ? Intl.DateTimeFormat().resolvedOptions().timeZone : M.HOUSTON, b: budgetOn(today), r: rate(), rd: r.d || r.from || '', d, c };
+  }
   /* 預算可以中途改，每一天照當時的預算算 */
   const budgets = () => { const l = Store.pref('budget', null)?.list; return Array.isArray(l) ? l : null; };
   function budgetOn(day) { const l = budgets(); if (!l?.length) return 0; let v = l[0].v; for (const b of l) if (b.from <= day) v = b.v; return +v || 0; }
@@ -648,7 +654,8 @@
       h('section', null, h('h3', { text: T.sHome }), h('p', { text: T.sHomeP }), h('div', { class: 'opts' }, h('input', { type: 'date', min: today, value: Store.pref('home', '') || '', 'aria-label': T.sHomeL, onchange: e => Store.setPref('home', M.isDate(e.target.value) ? e.target.value : '') }))),
       h('section', null, h('h3', { text: T.sZone }), h('p', { text: T.sZoneP }), h('div', { class: 'opts' }, chip(T.zHou, !dev, () => { Store.setPref('zone', 'houston'); }), chip(T.zDev, dev, () => { Store.setPref('zone', 'device'); }))),
       h('section', null, h('h3', { text: T.sHat }), h('p', { text: logged ? T.sHatN(logged) : T.sHat0 }), h('div', { class: 'hats' }, [[null, 0], ...HAT].map(([k, n]) => { const ok = logged >= n || !k, c = hatPic(k); return h('button', { type: 'button', class: 'hat', disabled: !ok, 'aria-pressed': Store.pref('hat', null) === k, onclick: () => { Store.setPref('hat', k); again(); } }, c, ok ? T.hats[k || 'none'] : T.hatMore(n - logged)); }))),
-      h('section', null, h('h3', { text: T.sData }), h('p', { text: st.mode === 'cloud' ? T.dataCloud : T.dataDevice }), h('div', { class: 'opts' }, solo?.chips(), dl && Store.all().length ? h('button', { type: 'button', class: 'chip', text: T.csv, onclick: exportCsv }) : null)));
+      ...(solo ? [solo.widget()] : []),
+      h('section', null, h('h3', { text: T.sData }), h('p', { text: st.mode === 'cloud' ? T.dataCloud : solo?.stays() || T.dataDevice }), h('div', { class: 'opts' }, solo?.chips(), dl && Store.all().length ? h('button', { type: 'button', class: 'chip', text: T.csv, onclick: exportCsv }) : null)));
     if (open !== $('#settings')) rise($('#settings'), focus === 'budget' ? $('#setBudget') : $('#settings [data-close]'));
   }
   function hatPic(k) {
@@ -700,7 +707,7 @@
     let vh = innerHeight; addEventListener('resize', () => { if (Math.abs(innerHeight - vh) > 160 && !open) { vh = innerHeight; fit(); render(); } });
     WIDE.addEventListener('change', () => { if (WIDE.matches) { state.tab = 'days'; $('#ground').dataset.tab = 'days'; } else $('#month').replaceChildren(); monthSig = ''; fit(); render(); });
     setInterval(tick, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); Store.flush(); if (solo) autoRate(); } });
-    if (solo) { dl = solo; lookup = solo.rate; solo.start({ h, rise, sink, toast, say, again: openSettings, T: () => T, day: md, today: () => today }); autoRate(); }
+    if (solo) { dl = solo; lookup = solo.rate; solo.start({ h, rise, sink, toast, say, again: openSettings, T: () => T, day: md, today: () => today, sums }); autoRate(); }
     if (window.claude?.use) {
       claude.use('downloads').then(d => { dl = d; }, () => { });
       claude.use('sample').then(async s => { const can = s && await s.limits().catch(() => null); if (can?.images) { sample = s; if (dr) pane(dr.pane || 'pad'); } if (can?.webSearch) { lookup = askRate(s); if (open === fx) renderFx(); } }, () => { });
