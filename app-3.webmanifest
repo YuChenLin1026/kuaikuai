@@ -1,0 +1,29 @@
+{
+  "id": "/kuaikuai/",
+  "name": "塊塊記帳",
+  "short_name": "塊塊記帳",
+  "description": "記錄每天花多少美元，塊塊幫你揹著。",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffcb2e",
+  "theme_color": "#62bbe6",
+  "icons": [
+    {
+      "src": "icons/3-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "記一筆",
+      "url": "./#add"
+    },
+    {
+      "name": "換台幣",
+      "url": "./#twd"
+    }
+  ]
+}

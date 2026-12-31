@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>塊塊記帳</title>
+<meta name="description" content="記錄每天花多少美元，塊塊幫你揹著。">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.bankofcanada.ca https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#62bbe6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="塊塊記帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/1-180.png">
+<link rel="manifest" href="app.webmanifest">
+<script src="first.js"></script>
+<link rel="icon" type="image/png" href="icons/tab.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1320x2868.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="solo.css">
+</head>
+<body>
+<div id="app">
+  <i class="bar" id="bar" aria-hidden="true"></i>
+  <section class="scene" id="scene" data-t-l="thisWeek" aria-label="這一週">
+    <i class="sat" id="sat" aria-hidden="true"></i>
+    <canvas id="cv" role="img" data-t-l="canvas" aria-label="塊塊揹著這一週的花費"></canvas>
+    <header class="top">
+      <h1 class="sr" data-t="app">塊塊記帳</h1>
+      <div class="top-r">
+        <button class="plain ic" id="openFx" type="button" data-t-l="fxTitle" title="換台幣" aria-label="換台幣"><i data-g="fx"></i></button>
+        <button class="plain ic" id="openFind" type="button" data-t-l="find" title="找" aria-label="找"><i data-g="seek"></i></button>
+        <button class="plain ic" id="openSet" type="button" data-t-l="set" title="設定" aria-label="設定"><i data-g="gear"></i></button>
+      </div>
+    </header>
+    <div class="spent">
+      <p class="spent-k" id="spentK">今天花了</p>
+      <p class="spent-v num" id="spentV">$0.00</p>
+      <p class="spent-s" id="spentS"></p>
+      <p class="spent-a" id="spentA"></p>
+      <p class="status" id="status" role="status" hidden></p>
+      <button type="button" class="put-go" id="putGo" data-t="put" hidden>裝成 App</button>
+    </div>
+    <p class="limit num" id="limit" aria-hidden="true" hidden></p>
+    <div class="say" id="say" aria-live="polite"><p></p></div>
+    <div class="week" id="days" role="group" data-t-l="pickDay" aria-label="看哪一天"></div>
+    <div class="weeks" id="weeks">
+      <button type="button" id="prevW" data-t-l="prevW" aria-label="上一週"><i data-g="left"></i></button>
+      <button type="button" id="nextW" data-t-l="nextW" aria-label="下一週"><i class="flip" data-g="left"></i></button>
+    </div>
+  </section>
+
+  <main class="ground" id="ground" data-tab="days">
+    <section class="daily" id="dig" data-t-l="daily" aria-label="每天的明細">
+      <div class="findbar" id="findbar">
+        <label class="field"><i data-g="find"></i><span class="sr" data-t="findL">找花費</span><input type="search" id="q" data-t-p="findPh" placeholder="找店名、備註或分類" autocomplete="off" enterkeyhint="search"></label>
+        <p id="found" role="status"></p>
+        <button type="button" class="plain" id="closeFind" data-t="findX">不找了</button>
+      </div>
+      <div id="layers"></div>
+      <div class="foot-end" id="bedrock"></div>
+    </section>
+    <section class="month" id="month" data-t-l="month" aria-label="整個月"></section>
+  </main>
+
+  <nav class="dock" id="dock" data-t-l="nav" aria-label="主要功能">
+    <button type="button" class="tab" data-tab="days" aria-pressed="true" data-t="days">每天</button>
+    <form class="quick" id="quick"><label class="sr" for="quickIn" data-t="lineL">用一句話記帳</label><input id="quickIn" type="text" data-t-p="linePh" placeholder="直接打：午餐 12.5 珍奶 6" autocomplete="off" enterkeyhint="done"><button type="submit" data-t="log">記下來</button></form>
+    <button type="button" class="add" id="add"><span data-t="add">記一筆</span></button>
+    <button type="button" class="tab" data-tab="month" aria-pressed="false" data-t="month">整個月</button>
+  </nav>
+</div>
+
+<div class="veil" id="veil"></div>
+
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="記一筆" inert>
+  <canvas class="eyes" id="eyes" aria-hidden="true"></canvas>
+  <div class="body">
+    <div class="grip" data-grab>
+      <button type="button" class="key-s" id="toText" data-t="toText">打字</button>
+      <button type="button" class="key-s" id="toPhoto" data-t="toPhoto" hidden>拍收據</button>
+      <button type="button" class="key-s" id="toPad" data-t="toPad" hidden>按數字</button>
+      <button type="button" class="key-s" id="del" data-t="del" hidden>刪掉</button>
+      <button type="button" class="key-s sq" data-close data-t-l="close" aria-label="關掉"><i data-g="close"></i></button>
+    </div>
+    <div class="sum">
+      <p class="sum-l" id="hint" aria-live="polite"></p>
+      <output class="sum-v num" id="amount" aria-live="polite">$0</output>
+      <p class="sum-t" id="sumT"></p>
+    </div>
+
+    <div class="pane" id="panePad">
+      <div class="row">
+        <button type="button" class="chip" id="dateChip"></button>
+        <label class="note"><span class="sr" data-t="noteL">備註</span><input id="note" type="text" maxlength="60" data-t-p="notePh" placeholder="備註，不寫也行" autocomplete="off" enterkeyhint="done"></label>
+      </div>
+      <div class="tray" id="tray"></div>
+      <div class="cats" id="cats" role="group" data-t-l="where" aria-label="花在哪"></div>
+      <div class="pad" id="pad">
+        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="back" class="alt" data-t-l="bksp" aria-label="刪一個數字"><i data-g="back"></i></button>
+        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="+" class="alt" data-t-l="plus" aria-label="加"><i data-g="plus"></i></button>
+        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" id="ok" class="ok">放上去</button>
+        <button type="button" data-k=".">.</button><button type="button" data-k="0" class="w2">0</button>
+      </div>
+    </div>
+
+    <div class="pane" id="paneText" hidden>
+      <label class="sr" for="say2" data-t="lineL">用一句話記帳</label>
+      <textarea id="say2" rows="3" data-t-p="textPh" placeholder="午餐 12.5 珍奶 6.5&#10;昨天 uber 14" enterkeyhint="enter"></textarea>
+      <p class="tip" id="textTip"></p>
+      <ul class="guess" id="guess"></ul>
+      <div class="foot"><button type="button" class="big" id="okText" disabled>記下來</button></div>
+    </div>
+  </div>
+  <input type="file" id="photo" accept="image/*" hidden>
+</section>
+
+<section class="sheet fx" id="fx" role="dialog" aria-modal="true" data-t-l="fxTitle" aria-label="換台幣" inert>
+  <canvas class="eyes" id="fxEyes" aria-hidden="true"></canvas>
+  <div class="body">
+    <div class="grip" data-grab><h2 data-t="fxTitle">換台幣</h2><button type="button" class="key-s sq" data-close data-t-l="close" aria-label="關掉"><i data-g="close"></i></button></div>
+    <div class="fx-in">
+      <p class="fx-l" id="fxHint"></p>
+      <div class="pair" id="fxPair">
+        <button type="button" class="side" id="fxUsd" aria-pressed="true"><span data-t="usd">美金</span><b>$0</b></button>
+        <button type="button" class="side" id="fxTwd" aria-pressed="false"><span data-t="twd">台幣</span><b>NT$0</b></button>
+      </div>
+      <div class="opts">
+        <label class="money"><span data-t="one">1 美元 = </span><input id="fxRate" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" data-t-l="rateL" aria-label="一美元等於多少台幣"><span data-t="unit">台幣</span></label>
+        <button type="button" class="chip" id="fxLook" hidden>查今天的</button>
+      </div>
+      <p class="fx-n" id="fxNote" role="status"></p>
+      <div class="pad" id="fxPad">
+        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="back" class="alt" data-t-l="bksp" aria-label="刪一個數字"><i data-g="back"></i></button>
+        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="+" class="alt" data-t-l="plus" aria-label="加"><i data-g="plus"></i></button>
+        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" id="fxAdd" class="ok" data-t="add">記一筆</button>
+        <button type="button" data-k=".">.</button><button type="button" data-k="0" class="w2">0</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet set" id="settings" role="dialog" aria-modal="true" data-t-l="set" aria-label="設定" inert>
+  <div class="body">
+    <div class="grip" data-grab><h2 data-t="set">設定</h2><button type="button" class="key-s sq" data-close data-t-l="close" aria-label="關掉"><i data-g="close"></i></button></div>
+    <div class="set-in" id="setIn"></div>
+  </div>
+</section>
+
+<section class="sheet put" id="put" role="dialog" aria-modal="true" data-t-l="put" aria-label="裝成 App" inert>
+  <div class="body">
+    <div class="grip" data-grab><h2 data-t="put">裝成 App</h2><button type="button" class="key-s sq" data-close data-t-l="close" aria-label="關掉"><i data-g="close"></i></button></div>
+    <div class="put-in" id="putIn"></div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="words.js"></script>
+<script src="solo.js"></script>
+<script src="art.js"></script>
+<script src="px.js"></script>
+<script src="world.js"></script>
+<script src="money.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

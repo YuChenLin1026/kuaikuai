@@ -1,0 +1,30 @@
+/* 只有獨立版才用到的樣子 */
+/* 從桌面打開時，畫面一路到最頂端，時間和電量是白字：底下墊深一點的天空，往下捲就換成跟底部一樣的深紫 */
+.bar { position: fixed; z-index: 25; top: 0; left: 0; right: 0; height: calc(var(--sat) * 1.6); pointer-events: none; background: linear-gradient(rgba(18, 38, 92, .58), rgba(18, 38, 92, 0)); }
+.bar::after { content: ''; position: absolute; inset: 0 0 auto; height: var(--sat); background: var(--ink); opacity: 0; transition: opacity .2s; }
+.bar.down { background: none; } .bar.down::after { opacity: 1; }
+
+.put-go { pointer-events: auto; margin-top: 8px; min-height: 44px; padding: 0 16px; font-weight: 700; background: var(--ink); color: var(--cream); border-radius: 6px; }
+
+.put-in { display: grid; gap: 14px; padding: 6px 4px 10px; }
+/* 圖示放在一片天空上，照 iPhone 桌面的樣子擺；選到的那個下面才有名字 */
+.icons { display: flex; justify-content: space-evenly; padding: 14px 6px 8px; border-radius: 14px; background: linear-gradient(#62bbe6, #a4dcf1); }
+.icons button { display: grid; justify-items: center; gap: 7px; padding: 5px; transition: transform .12s var(--out); }
+.icons button:active { transform: scale(.96); }
+.icons img { display: block; border-radius: 22.5%; }
+.icons button[aria-pressed="true"] img { outline: 4px solid var(--ink); outline-offset: 3px; }
+.icons span { font-size: 14px; font-weight: 700; line-height: 1.2; visibility: hidden; margin-top: 3px; }
+.icons button[aria-pressed="true"] span { visibility: visible; }
+.put-n { font-weight: 700; margin-bottom: -6px; }
+.put-e, .back-n { font-size: 15px; }
+.back-n { width: 100%; }
+.how { list-style: none; padding: 0; display: grid; gap: 12px; counter-reset: n; }
+.how li { counter-increment: n; display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: start; }
+.how li::before { content: counter(n); font: 400 32px/.92 KuaiNumS, var(--text); }
+.how p { font-weight: 700; line-height: 1.4; }
+.how small { display: block; font-size: 14px; font-weight: 500; }
+.how .gl { margin: 2px 4px 0 2px; }
+
+/* 標題字還沒載到之前，先用系統最粗的字頂著；載到以後不要再硬加粗 */
+.hello h2, .month-h h2, .add, .pad .ok, .big, .sheet h2 { font-weight: 900; font-synthesis: none; }
+.put-in p, .put-in small { text-wrap: pretty; }

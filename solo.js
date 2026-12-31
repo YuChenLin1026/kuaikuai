@@ -1,0 +1,106 @@
+/* 獨立版：放在手機桌面上的那個 App 才有的東西。
+   裝成 App 的說明、沒網路也能開、自己查匯率、備份。其他檔案跟 Claude 裡的那一版共用。 */
+window.Solo = (() => {
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;      // 從桌面圖示打開的
+  const phone = 'standalone' in navigator && navigator.maxTouchPoints > 1;                            // iPhone、iPad 的瀏覽器
+
+  const W = {
+    dataDevice: ['紀錄只存在這台裝置裡，別人看不到。刪掉 App 會一起不見，偶爾備份一下比較安心。', 'Your entries live only on this device, and nobody else can see them. Deleting the app deletes them too, so back up now and then.', '記録はこの端末の中だけにあり、ほかの人には見えません。アプリを消すと記録も消えるので、ときどきバックアップしてください。', '기록은 이 기기에만 있고 다른 사람은 볼 수 없어요. 앱을 지우면 기록도 사라지니 가끔 백업해 두세요.'],
+    searching: ['正在查。', 'Looking it up.', '調べています。', '찾는 중이에요.'],
+    backup: ['備份', 'Back up', 'バックアップ', '백업'],
+    restore: ['放回備份', 'Restore a backup', 'バックアップを戻す', '백업 되돌리기'],
+    backAt: [d => `上次備份是 ${d}。`, d => `Last backup: ${d}.`, d => `前回のバックアップは${d}です。`, d => `마지막 백업은 ${d}이에요.`],
+    backNo: ['還沒備份過。', 'No backup yet.', 'まだバックアップしていません。', '아직 백업한 적이 없어요.'],
+    backIn: [n => `放回了 ${n} 筆`, n => `${n} ${n === 1 ? 'entry' : 'entries'} restored`, n => `${n}件を戻しました`, n => `${n}건을 되돌렸어요`],
+    backSame: ['備份裡的紀錄都已經在了', 'Everything in that backup is already here', 'バックアップの中の記録はもう全部あります', '백업에 있는 기록은 이미 다 있어요'],
+    backBad: ['這不是塊塊的備份檔', 'That isn’t a Kuaikuai backup', 'クァイクァイのバックアップではありません', '콰이콰이 백업 파일이 아니에요'],
+    put: ['裝成 App', 'Install the app', 'アプリにする', '앱으로 설치'],
+    putP: ['桌面上會有自己的圖示，打開是全螢幕，沒網路也能記。', 'It gets its own icon, opens full screen, and works offline.', 'ホーム画面にアイコンができて、全画面で開きます。オフラインでも使えます。', '홈 화면에 아이콘이 생기고 전체 화면으로 열려요. 인터넷이 없어도 적을 수 있어요.'],
+    putPick: ['先選圖示。裝好之後要換，得刪掉重裝。', 'Pick an icon first. Changing it later means reinstalling.', '先にアイコンを選んでください。あとで変えるには入れ直しが必要です。', '아이콘부터 고르세요. 나중에 바꾸려면 다시 설치해야 해요.'],
+    putIcon: [['揹積木', '大臉', '牛仔帽'], ['Carrying bricks', 'Big face', 'Cowboy hat'], ['積み木', '大きな顔', 'カウボーイ帽'], ['벽돌', '큰 얼굴', '카우보이모자']],
+    /* 每一步：要做的事，和跟你的手機不一樣時怎麼辦。按鈕的名字照 Apple 各語言的寫法 */
+    put1: [['點網址列旁的選單，再點「分享」。', '已經看得到分享按鈕的話，直接點它。'], ['Tap the menu button by the address bar, then “Share”.', 'If you can already see the share button, tap that.'], ['アドレスバーの横のメニューボタンから「共有」を押します。', '共有ボタンが見えていれば、それを押します。'], ['주소창 옆 메뉴 버튼을 누르고 ‘공유’를 누르세요.', '공유 버튼이 보이면 바로 누르면 돼요.']],
+    put2: [['往下滑，點「加入主畫面」。', '沒有的話，滑到最底點「編輯動作」。'], ['Scroll down and tap “Add to Home Screen”.', 'Not there? Tap “Edit Actions” at the very bottom and add it.'], ['下にスクロールして「ホーム画面に追加」を押します。', 'なければ、一番下の「アクションを編集」で追加できます。'], ['아래로 내려 ‘홈 화면에 추가’를 누르세요.', '없으면 맨 아래 ‘동작 편집’에서 넣을 수 있어요.']],
+    put3: [['點「加入」。', '「打開為網頁 App」要開著。'], ['Tap “Add”.', 'Keep “Open as Web App” switched on.'], ['「追加」を押します。', '「ウェブアプリとして開く」はオンのままにします。'], ['‘추가’를 누르세요.', '‘웹 앱으로 열기’는 켜 두세요.']],
+    putEnd: ['裝好就從桌面的圖示打開，第一次要有網路。在這裡先記的不會帶過去。', 'Then open it from the new icon, online the first time. Anything you add here first won’t carry over.', '入れたら、できたアイコンから開いてください。最初の1回はネットが必要です。ここで先に書いた記録は引き継がれません。', '설치하면 새 아이콘으로 여세요. 처음 한 번은 인터넷이 필요해요. 여기서 먼저 적은 건 옮겨지지 않아요.'],
+  };
+  for (const k in W) Words.LANGS.forEach(([c], i) => { Words.L[c][k] = W[k][i]; });
+
+  const draw = d => `<svg class="gl" viewBox="0 0 20 20" width="26" height="26" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const SHARE = draw('M10 12.5V2.6M6.4 6L10 2.4L13.6 6M6.4 8.8H4.2V17.6H15.8V8.8H13.6'), PLUS = draw('M5.6 3H14.4Q17 3 17 5.6V14.4Q17 17 14.4 17H5.6Q3 17 3 14.4V5.6Q3 3 5.6 3M10 6.8V13.2M6.8 10H13.2');
+
+  let kit = null, ask = null;
+  const $ = s => document.querySelector(s), icon = () => +(/[?&]icon=([123])\b/.exec(location.search)?.[1] || 1);
+
+  /* ---------- 匯率：加拿大央行，一個營業日一次。沒有直接的美元台幣，用兩個對加幣的除出來 ---------- */
+  async function rate() {
+    const r = await fetch('https://www.bankofcanada.ca/valet/observations/FXUSDCAD,FXTWDCAD/json?recent=5', { signal: AbortSignal.timeout?.(9000) }); if (!r.ok) throw Error(r.status);
+    const l = (await r.json()).observations.map(o => ({ date: o.d, rate: Math.round(o.FXUSDCAD?.v / o.FXTWDCAD?.v * 100) / 100 })).filter(o => o.rate > 0).sort((a, b) => a.date < b.date ? 1 : -1);
+    return { ...l[0], url: 'https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/' };
+  }
+
+  /* ---------- 把檔案交出去：手機用分享選單（存到「檔案」、傳給自己），電腦直接下載 ---------- */
+  async function save({ filename, data, type = 'text/csv' }) {
+    const f = new File([data], filename, { type });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
+    const url = URL.createObjectURL(f), a = document.createElement('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000); return true;
+  }
+  async function backup() {
+    const day = kit.today(); if (!await save({ filename: `kuaikuai-${day}.json`, data: JSON.stringify({ ...Store.dump(), saved: day }), type: 'application/json' }).catch(() => false)) return;
+    Store.setPref('saved', day); note = ''; redraw();
+  }
+  /* 設定重畫一次，停在原本捲到的地方 */
+  let note = '';
+  function redraw() { const b = $('#settings .body'), y = b.scrollTop; if (!$('#settings').classList.contains('on')) return; kit.again(); b.scrollTop = y; }
+  async function restore(file) {
+    let d = null; try { d = JSON.parse(await file.text()); } catch { }
+    const T = kit.T(), got = Store.merge(d); if (!got?.length) { note = got ? 'backSame' : 'backBad'; return redraw(); }
+    note = ''; kit.sink(); kit.toast(T.backIn(got.length), [T.undo, () => got.forEach(id => Store.remove(id))]);
+  }
+  /* 設定裡「資料」那一段的按鈕 */
+  function chips() {
+    const { h } = kit, T = kit.T(), at = Store.pref('saved', ''), any = Store.all().length, file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); } });
+    const chip = (text, f) => h('button', { type: 'button', class: 'chip', text, onclick: f });
+    return [note || any ? h('p', { class: 'back-n', role: 'status', text: note ? T[note] : at ? T.backAt(kit.day(at)) : T.backNo }) : null, any ? chip(T.backup, backup) : null, chip(T.restore, () => file.click()), file, ask ? chip(T.put, install) : null].filter(Boolean);
+  }
+
+  /* ---------- 裝成 App ---------- */
+  function drawPut() {
+    const { h } = kit, T = kit.T(), n = icon(), step = ([text, or], pic) => { const li = h('li', null, h('p', null, text, h('small', { text: or }))); if (pic) li.insertAdjacentHTML('beforeend', pic); return li; };
+    $('#putIn').replaceChildren(h('p', { text: T.putP }), h('p', { class: 'put-n', text: T.putPick }),
+      h('div', { class: 'icons', role: 'group', 'aria-label': T.putPick }, [1, 2, 3].map(i => h('button', { type: 'button', 'aria-pressed': i === n, 'aria-label': T.putIcon[i - 1], onclick: () => pick(i) }, h('img', { src: `icons/${i}-180.png`, width: 72, height: 72, alt: '' }), h('span', { text: '塊塊記帳' })))),
+      h('ol', { class: 'how' }, step(T.put1, SHARE), step(T.put2, PLUS), step(T.put3)), h('p', { class: 'put-e', text: T.putEnd }));
+  }
+  /* 圖示寫在網址裡，重新載入一次，iPhone 才會拿到選的那張（first.js） */
+  function pick(i) { if (i !== icon()) location.replace(i === 1 ? '?icon=1' : `?icon=${i}`); }
+  function install() { if (ask) { ask.prompt(); ask = null; } else { drawPut(); kit.rise($('#put'), $('#put [data-close]')); } }
+
+  /* ---------- 字型是分很多小塊、用到才載的。趁有網路先把畫面上會出現的字載好，沒網路時才不會變樣 ---------- */
+  /* 標題那套字只用在這幾句，別的不必載 */
+  let warmed = ''; const HEAD = ['ask', 'monthH', 'add', 'stack', 'save', 'log', 'logN', 'fxTitle', 'set', 'put'];
+  async function warm() {
+    const code = Object.keys(Words.L).find(c => Words.L[c] === kit.T()); if (warmed === code || !navigator.serviceWorker?.controller || !navigator.onLine) return; warmed = code;
+    performance.getEntriesByType('resource').forEach(e => { if (/^https:\/\/fonts\./.test(e.name)) fetch(e.name).catch(() => { }); });      // 第一次打開時，這些比 sw.js 早載
+    const all = x => typeof x === 'object' ? Object.values(x).map(all).join('') : String(x), T = kit.T(), css = getComputedStyle(document.documentElement);
+    for (const [v, w, x] of [['--text', 700, T], ['--head', 400, HEAD.map(k => T[k])]]) { const f = css.getPropertyValue(v).split(',')[0].trim(); if (f) await document.fonts.load(`${w} 16px ${f}`, [...new Set(all(x))].join('')).catch(() => { }); }
+  }
+
+  function start(k) {
+    kit = k;
+    /* 時間和電量底下那一條：在最上面是天空，往下捲換成深紫，白字才看得到 */
+    const bar = $('#bar'); let down; const see = () => { const d = scrollY > 6; if (d !== down) bar.classList.toggle('down', down = d); }; addEventListener('scroll', see, { passive: true }); see();
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });      // Android 和電腦版 Chrome
+    if (app) navigator.storage?.persist?.().catch(() => { });
+    else if (phone) {
+      const b = $('#putGo'); b.hidden = false; b.onclick = install; if (/[?&]icon=/.test(location.search)) install(); else setTimeout(() => { if (!$('.sheet.on')) install(); }, 1600);
+    }
+    if ('serviceWorker' in navigator && !window.noWorker) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(warm, 1500));
+      navigator.serviceWorker.register('sw.js').then(r => { setTimeout(warm, 2500); let at = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - at > 36e5) { at = Date.now(); r.update().catch(() => { }); } }); }, () => { });
+    }
+  }
+  /* 換語言的時候 */
+  function lang() { if (!kit) return; if ($('#put').classList.contains('on')) drawPut(); setTimeout(warm, 1500); }
+
+  return { W, start, lang, rate, save, chips };
+})();
